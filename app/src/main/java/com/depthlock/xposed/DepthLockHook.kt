@@ -34,6 +34,7 @@ class DepthLockHook : IXposedHookLoadPackage {
     private var root: ViewGroup? = null
     private var overlay: ImageView? = null
     private var clock: View? = null
+    private var bouncer: View? = null
     private var lastSearch = 0L
     private var placing = false
     private var observing = false
@@ -116,6 +117,14 @@ class DepthLockHook : IXposedHookLoadPackage {
         return null
     }
 
+    private fun findClass(view: View, key: String): View? {
+        if (view.javaClass.name.contains(key) && view.isShown) return view
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) findClass(view.getChildAt(i), key)?.let { return it }
+        }
+        return null
+    }
+
     private fun contains(parent: View, child: View): Boolean =
         generateSequence(child) { it.parent as? View }.any { it === parent }
 
@@ -131,22 +140,29 @@ class DepthLockHook : IXposedHookLoadPackage {
             if (now - lastSearch > 500) {
                 lastSearch = now
                 c = CLOCK_IDS.firstNotNullOfOrNull { key -> find(r, listOf(key))?.takeIf { it.isShown } }
+                    ?: CLOCK_CLASSES.firstNotNullOfOrNull { key -> findClass(r, key) }
+                bouncer = find(r, listOf("keyguard_pin_view", "keyguard_pattern_view", "keyguard_password_view"))
                 if (c !== clock) XposedBridge.log("$TAG: clock view = ${c?.javaClass?.name}")
                 clock = c
             }
         }
+        val branch: View
+        val parent: ViewGroup
         if (c == null) {
-            view.visibility = View.INVISIBLE
-            return
-        }
-
-        // Find the level where the clock and notifications split, and sit just above the clock there
-        val scroller = find(r, listOf("notification_stack_scroller"))
-        var branch: View = c
-        var parent = branch.parent as? ViewGroup ?: return
-        while (parent !== r && (parent is LinearLayout || scroller == null || !contains(parent, scroller))) {
-            branch = parent
-            parent = branch.parent as? ViewGroup ?: return
+            // Clock not identified: draw on top of the whole lock screen so the object still shows
+            parent = r
+            branch = (r.childCount - 1 downTo 0).map { r.getChildAt(it) }.firstOrNull { it !== view } ?: return
+        } else {
+            // Find the level where the clock and notifications split, and sit just above the clock there
+            val scroller = find(r, listOf("notification_stack_scroller"))
+            var child: View = c
+            var group = child.parent as? ViewGroup ?: return
+            while (group !== r && (group is LinearLayout || scroller == null || !contains(group, scroller))) {
+                child = group
+                group = child.parent as? ViewGroup ?: return
+            }
+            branch = child
+            parent = group
         }
 
         val metrics = android.util.DisplayMetrics()
@@ -178,7 +194,7 @@ class DepthLockHook : IXposedHookLoadPackage {
         val keyguard = r.context.getSystemService(KeyguardManager::class.java)
         val aod = r.display?.state != Display.STATE_ON
         val show = enabled && view.drawable != null && keyguard.isKeyguardLocked &&
-            c.isShown && !(hideOnAod && aod)
+            (c?.isShown ?: (bouncer?.isShown != true)) && !(hideOnAod && aod)
 
         val location = IntArray(2)
         parent.getLocationOnScreen(location)
@@ -271,6 +287,7 @@ class DepthLockHook : IXposedHookLoadPackage {
     companion object {
         private const val TAG = "DepthLock"
         private const val SYSTEM_UI = "com.android.systemui"
+        private val CLOCK_CLASSES = listOf("FaceWidgetClock", "SecKeyguardStatusView", "KeyguardStatusView")
         private val CLOCK_IDS = listOf(
             "facewidget_clock", "keyguard_clock_container", "lockscreen_clock",
             "keyguard_clock", "clock_container", "keyguard_status"
