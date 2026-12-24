@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DepthLock</string>
+    <string name="xposed_description">Adds an iOS 16-style wallpaper depth effect by layering the segmented foreground subject in front of the lock screen clock.</string>
+    <string name="pick_wallpaper">Pick Wallpaper</string>
+    <string name="apply_depth">Apply &amp; Set Lock Wallpaper</string>
+    <string name="enable_effect">Enable depth effect</string>
+    <string name="hide_on_aod">Hide on Always-On Display</string>
+    <string name="fade_on_shade">Fade when notifications/shade open</string>
+    <string name="clock_offset_label">Vertical overlay offset (px)</string>
+    <string name="overlay_opacity_label">Cutout opacity (%)</string>
+    <string name="status_idle">Pick an image with a clear foreground subject to generate a depth cutout.</string>
+    <string name="status_segmenting">Segmenting foreground subject on device…</string>
+    <string name="status_ready">Depth cutout ready. Tap Apply to save and set your lock screen wallpaper.</string>
+    <string name="status_applied">Applied! Lock your screen to preview (reboot not required).</string>
+</resources>
