@@ -38,6 +38,9 @@ class DepthLockHook : IXposedHookLoadPackage {
     private var placing = false
     private var observing = false
     private var retries = 0
+    private var lastStatus = ""
+    private var dumpedAt = 0L
+    private var dumps = 0
 
     private var enabled = true
     private var hideOnAod = true
@@ -54,6 +57,7 @@ class DepthLockHook : IXposedHookLoadPackage {
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
         if (lpparam.packageName != SYSTEM_UI) return
+        XposedBridge.log("$TAG: loaded in SystemUI (diagnostic build)")
         val names = listOf(
             "com.android.systemui.shade.NotificationShadeWindowView",
             "com.android.systemui.statusbar.phone.NotificationShadeWindowView"
@@ -118,6 +122,8 @@ class DepthLockHook : IXposedHookLoadPackage {
     private fun update() {
         val r = root ?: return
         val view = overlay ?: return
+
+        diagnose(r, view)
 
         var c = clock
         if (c == null || !c.isAttachedToWindow || !c.isShown) {
@@ -186,6 +192,36 @@ class DepthLockHook : IXposedHookLoadPackage {
         if (view.alpha != alpha) view.alpha = alpha
         val visibility = if (show) View.VISIBLE else View.INVISIBLE
         if (view.visibility != visibility) view.visibility = visibility
+    }
+
+    /** Logs why the object is or isn't drawn, and the lock screen view tree a few times. */
+    private fun diagnose(r: ViewGroup, view: ImageView) {
+        val locked = r.context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        val status = "locked=$locked enabled=$enabled image=${view.drawable != null} " +
+            "clock=${clock?.javaClass?.name} clockShown=${clock?.isShown} " +
+            "parent=${view.parent?.javaClass?.name} visible=${view.visibility == View.VISIBLE} " +
+            "display=${r.display?.state}"
+        if (status != lastStatus) {
+            lastStatus = status
+            XposedBridge.log("$TAG: $status")
+        }
+        val now = SystemClock.uptimeMillis()
+        if (locked && r.isShown && dumps < 3 && now - dumpedAt > 10000) {
+            dumpedAt = now
+            dumps++
+            XposedBridge.log("$TAG: --- view tree $dumps ---")
+            dump(r, 0)
+        }
+    }
+
+    private fun dump(view: View, depth: Int) {
+        val name = if (view.id == View.NO_ID) "-" else
+            runCatching { view.resources.getResourceEntryName(view.id) }.getOrDefault("?")
+        XposedBridge.log("$TAG: ${" ".repeat(depth)}${view.javaClass.name} id=$name " +
+            "vis=${view.visibility} size=${view.width}x${view.height}")
+        if (view is ViewGroup && view.visibility == View.VISIBLE) {
+            for (i in 0 until view.childCount) dump(view.getChildAt(i), depth + 1)
+        }
     }
 
     private fun load() {
