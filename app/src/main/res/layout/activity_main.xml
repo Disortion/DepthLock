@@ -140,29 +140,11 @@
             android:checked="true"
             android:text="@string/hide_on_aod" />
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchFadeShade"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:checked="true"
-            android:text="@string/fade_on_shade" />
-
         <TextView
-            android:id="@+id/offsetLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="@string/clock_offset_label"
-            android:textSize="13sp" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderOffset"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:stepSize="2"
-            android:value="0"
-            android:valueFrom="-120"
-            android:valueTo="120" />
+            android:text="@string/gesture_hint" />
 
         <TextView
             android:id="@+id/opacityLabel"
@@ -180,5 +162,19 @@
             android:value="100"
             android:valueFrom="40"
             android:valueTo="100" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReset"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/reset_position" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRestart"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/restart_systemui" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -46,6 +46,7 @@
             android:name=".data.DepthContentProvider"
             android:authorities="com.depthlock.xposed.provider"
             android:exported="true"
+            android:directBootAware="true"
             android:grantUriPermissions="true" />
     </application>
 </manifest>

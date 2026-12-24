@@ -30,7 +30,7 @@ class DepthContentProvider : ContentProvider() {
         if (matcher.match(uri) != CODE_MASK) {
             throw FileNotFoundException("Unsupported URI: $uri")
         }
-        val file = File(ctx.filesDir, DepthContract.MASK_FILE_NAME)
+        val file = File(DepthContract.storage(ctx).filesDir, DepthContract.MASK_FILE_NAME)
         if (!file.exists()) throw FileNotFoundException("Mask not generated yet")
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
@@ -45,12 +45,14 @@ class DepthContentProvider : ContentProvider() {
         val ctx = context ?: return null
         if (matcher.match(uri) != CODE_CONFIG) return null
 
-        val prefs = ctx.getSharedPreferences(DepthContract.PREFS_NAME, Context.MODE_PRIVATE)
+        val prefs = DepthContract.storage(ctx).getSharedPreferences(DepthContract.PREFS_NAME, Context.MODE_PRIVATE)
         val cursor = MatrixCursor(arrayOf(DepthContract.COL_KEY, DepthContract.COL_VALUE))
         cursor.addRow(arrayOf(DepthContract.KEY_ENABLED, prefs.getBoolean(DepthContract.KEY_ENABLED, true).toString()))
         cursor.addRow(arrayOf(DepthContract.KEY_HIDE_ON_AOD, prefs.getBoolean(DepthContract.KEY_HIDE_ON_AOD, true).toString()))
-        cursor.addRow(arrayOf(DepthContract.KEY_FADE_ON_SHADE, prefs.getBoolean(DepthContract.KEY_FADE_ON_SHADE, true).toString()))
-        cursor.addRow(arrayOf(DepthContract.KEY_OFFSET_PX, prefs.getInt(DepthContract.KEY_OFFSET_PX, 0).toString()))
+        for (key in listOf(DepthContract.KEY_OFFSET_X, DepthContract.KEY_OFFSET_Y, DepthContract.KEY_SCALE)) {
+            val default = if (key == DepthContract.KEY_SCALE) 1f else 0f
+            cursor.addRow(arrayOf(key, prefs.getFloat(key, default).toString()))
+        }
         cursor.addRow(arrayOf(DepthContract.KEY_OPACITY, prefs.getInt(DepthContract.KEY_OPACITY, 100).toString()))
         cursor.addRow(arrayOf(DepthContract.KEY_UPDATED_AT, prefs.getLong(DepthContract.KEY_UPDATED_AT, 0L).toString()))
         return cursor

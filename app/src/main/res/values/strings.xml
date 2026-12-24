@@ -6,11 +6,12 @@
     <string name="apply_depth">Apply &amp; Set Lock Wallpaper</string>
     <string name="enable_effect">Enable depth effect</string>
     <string name="hide_on_aod">Hide on Always-On Display</string>
-    <string name="fade_on_shade">Fade when notifications/shade open</string>
-    <string name="clock_offset_label">Vertical overlay offset (px)</string>
     <string name="overlay_opacity_label">Cutout opacity (%)</string>
     <string name="status_idle">Pick an image with a clear foreground subject to generate a depth cutout.</string>
     <string name="status_segmenting">Segmenting foreground subject on device…</string>
     <string name="status_ready">Depth cutout ready. Tap Apply to save and set your lock screen wallpaper.</string>
     <string name="status_applied">Applied! Lock your screen to preview (reboot not required).</string>
+    <string name="gesture_hint">Drag the preview to move the object. Pinch to resize it. The clock shown here is only a placeholder.</string>
+    <string name="reset_position">Reset position and size</string>
+    <string name="restart_systemui">Restart System UI</string>
 </resources>
